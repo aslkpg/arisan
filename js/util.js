@@ -60,6 +60,7 @@
     wa: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76z"/><path d="m9 12 2 2 4-4"/>',
+    vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', mute: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
     confetti: '<path d="m4 20 4-12 8 8z"/><path d="M14 4v.01M19 9v.01M18 3l1 1M9 4l1 1"/>'
   };
   A.ic = (n, s) => '<svg class="ic" width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
@@ -74,6 +75,7 @@
     const sc = document.createElement('div'); sc.className = 'scrim';
     sc.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><h3>' + A.esc(o.judul || '') + '</h3><div class="mbody">' + (o.html || '') + '</div><div class="acts">' +
       (o.aksi || [{ teks: 'Tutup', v: false, cls: 'sec' }]).map((b, i) => '<button class="btn ' + (b.cls || 'sec') + '" data-i="' + i + '">' + A.esc(b.teks) + '</button>').join('') + '</div></div>';
+    A.tutupModal = () => tutup(false);
     const tutup = (v) => { sc.remove(); document.removeEventListener('keydown', esc); res(v); };
     const esc = (e) => { if (e.key === 'Escape') tutup(false); };
     sc.addEventListener('click', (e) => { if (e.target === sc) return tutup(false); const b = e.target.closest('[data-i]'); if (b) tutup((o.aksi || [{ v: false }])[+b.dataset.i].v); });
@@ -97,10 +99,10 @@
     const url = URL.createObjectURL(new Blob(['\ufeff' + isi], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a'); a.href = url; a.download = nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   };
-  A.confetti = () => {
+  A.confetti = (jml) => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const w = document.createElement('div'); w.className = 'confetti'; const C = ['#FF3B6B', '#FF8A3D', '#FFD21F', '#22C55E', '#3BB8F5', '#8B4DE8'];
-    for (let i = 0; i < 70; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = C[i % 6]; e.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); e.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg'); e.style.animationDuration = (1.8 + Math.random() * 1.8) + 's'; e.style.animationDelay = Math.random() * .5 + 's'; w.appendChild(e); }
+    for (let i = 0; i < (jml || 70); i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = C[i % 6]; e.style.width = (6 + Math.random() * 7) + 'px'; e.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); e.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg'); e.style.animationDuration = (1.8 + Math.random() * 1.8) + 's'; e.style.animationDelay = Math.random() * .5 + 's'; w.appendChild(e); }
     document.body.appendChild(w); setTimeout(() => w.remove(), 4200);
   };
   A.waLink = (wa, teks) => 'https://wa.me/' + String(wa || '').replace(/\D/g, '') + '?text=' + encodeURIComponent(teks);

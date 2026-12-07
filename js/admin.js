@@ -34,8 +34,8 @@
       NAV.map((n) => '<a href="#/admin' + (n[0] ? '/' + n[0] : '') + '" data-nav="' + n[0] + '">' + ic(n[2], 22) + '<span>' + n[1] + '</span></a>').join('') +
       '</nav></aside><div class="main"><header class="top"><span class="offline" id="chipOff" hidden>' + ic('warn', 14) + ' Offline — data tersimpan</span>' +
       '<button class="btn sm sec" id="btnPasang" data-act="pasang" hidden>' + ic('down', 16) + ' Pasang</button>' +
-      '<button class="iconbtn" data-act="tema" aria-label="Ganti tema" id="btnTema"></button>' +
-      '<div class="who"><span class="nm">' + esc((A.sesi && A.sesi.nama) || 'Admin') + '</span><span class="avatar">' + (A.sesi && A.sesi.foto ? '<img src="' + esc(A.sesi.foto) + '" alt="" referrerpolicy="no-referrer">' : esc(A.inisial(A.sesi && A.sesi.nama))) + '</span></div>' +
+      '<button class="iconbtn" data-act="suara" data-suara-ic aria-label="Suara"></button><button class="iconbtn" data-act="tema" aria-label="Ganti tema" id="btnTema"></button>' +
+      '<button class="who" data-act="akun" aria-label="Akun saya"><span class="nm">' + esc((A.sesi && A.sesi.nama) || 'Admin') + '</span><span class="avatar">' + (A.sesi && A.sesi.foto ? '<img src="' + esc(A.sesi.foto) + '" alt="" referrerpolicy="no-referrer">' : esc(A.inisial(A.sesi && A.sesi.nama))) + '</span></button>' +
       '<button class="iconbtn" data-act="keluar" aria-label="Keluar" title="Keluar">' + ic('out') + '</button></header><main class="content" id="konten" tabindex="-1"></main></div></div>';
     A.perbaruiTema();
   }
@@ -75,6 +75,7 @@
   A.perbaruiTema = () => {
     const g = document.documentElement.dataset.tema === 'gelap', b = $('#btnTema');
     if (b) b.innerHTML = ic(g ? 'sun' : 'moon', 22);
+    A.audio && A.audio.ikon();
     $$('[data-tema-ic]').forEach((e) => { e.innerHTML = ic(g ? 'sun' : 'moon', 22); });
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = g ? '#0F1B2D' : '#1E3A5F';
   };
@@ -290,6 +291,25 @@
     ekspor: (el) => eksporCSV(arisanAda(el.dataset.id)),
     'muat-ulang': () => { location.reload(); },
     keluar: async () => { if (await A.konfirmasi('Keluar dari akun?', 'Anda perlu masuk lagi untuk mengelola arisan.', 'Keluar')) A.keluar(); },
+    akun: () => {
+      const s = A.sesi || {};
+      A.modal({ judul: 'Akun saya', html: '<div class="person" style="margin-bottom:14px"><span class="avatar">' + esc(A.inisial(s.nama)) + '</span><div><b>' + esc(s.nama || '') + '</b><small>' + esc(s.email || '') + '</small></div></div>' +
+        (s.pw ? '<p class="muted" style="margin-bottom:14px">Ubah nama pengguna dan/atau kata sandi. Semua perangkat lain akan keluar otomatis.</p>' +
+          '<div class="field" style="margin-bottom:12px"><label for="aLama">Kata sandi saat ini</label><input class="inp" id="aLama" type="password" autocomplete="current-password"></div>' +
+          '<div class="field" style="margin-bottom:12px"><label for="aUser">Nama pengguna baru <span class="muted">(opsional)</span></label><input class="inp" id="aUser" autocomplete="username" placeholder="' + esc(s.email || '') + '"></div>' +
+          '<div class="field" style="margin-bottom:12px"><label for="aBaru">Kata sandi baru <span class="muted">(min. 8, huruf + angka)</span></label><input class="inp" id="aBaru" type="password" autocomplete="new-password"></div>' +
+          '<div class="field"><label for="aBaru2">Ulangi kata sandi baru</label><input class="inp" id="aBaru2" type="password" autocomplete="new-password"></div>' +
+          '<button class="btn pri block" style="margin-top:16px" data-act="simpan-akun">Simpan perubahan</button>' : '<p class="muted">Anda masuk dengan Google. Kata sandi dikelola oleh akun Google Anda.</p>'),
+        aksi: [{ teks: 'Tutup', v: false, cls: 'sec' }] });
+    },
+    'simpan-akun': async (el) => {
+      const lama = $('#aLama').value, baru = $('#aBaru').value, user = $('#aUser').value.trim();
+      if (baru && baru !== $('#aBaru2').value) return A.toast('Kata sandi baru dan ulangannya tidak sama.', 'err');
+      el.disabled = true; const r = await A.postAman('ubahAkun', { lama, baru, userBaru: user }); el.disabled = false;
+      if (!r.success) return A.toast(r.message, 'err');
+      A.simpanSesi({ t: r.token, nama: r.nama, email: r.email, foto: '', exp: r.exp, pw: true }); if (A.tutupModal) A.tutupModal(); A.toast('Akun diperbarui.', 'ok');
+      const nm = $('.top .nm'); if (nm) nm.textContent = r.nama;
+    },
     tema: () => { A.setTema(document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap'); }
   });
   document.addEventListener('change', (e) => {
@@ -353,14 +373,20 @@
       set('#riwU', tabelRiwayat((A.I.hasilA[id] || []).filter((h) => a.jenis === 'biasa' || false).sort((u, v) => String(v.waktu).localeCompare(String(u.waktu)) || v.putaran - u.putaran), a) || '');
       const r = $('#riwWrap'); if (r) r.hidden = a.jenis !== 'biasa' || !(A.I.hasilA[id] || []).length;
     }
+    function rayakan(a, l) {
+      A.audio.menang();
+      const nama = ang(l.pemenang).nama;
+      if (a.jenis === 'urutan_tetap') A.layarMenang({ judul: 'URUTAN SUDAH DIUNDI!', nama: nama, sub: 'Giliran pertama • ' + a.nama, tutup: 5000 });
+      else A.layarMenang({ judul: 'SELAMAT!', nama: nama, sub: 'Putaran ke-' + l.putaran + ' • ' + a.nama + (l.undianKe > 1 ? ' • undian ke-' + l.undianKe : ''), dana: 'Total dana ' + A.rp(total(a)), tutup: 4800 });
+    }
     async function kocok() {
       const a = A_(); if (busy || anim || !a) return;
-      busy = true; w.idle(true); upd();
+      busy = true; w.idle(true); A.audio.buka(); A.audio.mulai(); upd();
       const r = await A.postAman(a.jenis === 'urutan_tetap' ? 'undiUrutan' : 'kocok', { arisanId: id });
       busy = false;
       if (!r.success) { w.idle(false); A.toast(r.message, 'err'); upd(); return; }
       anim = true; live = r.live; A.terapkan(r); upd();
-      w.play(live, (snap) => { anim = false; upd(); if (!snap) A.confetti(); });
+      w.play(live, (snap) => { anim = false; upd(); if (!snap && hidup) rayakan(A_(), live); }, true);
     }
     async function putuskan(k) {
       if (busy || anim || !live) return;
@@ -369,7 +395,7 @@
       busy = false;
       if (!r.success) { A.toast(r.message, 'err'); upd(); return; }
       live = r.live; A.terapkan(r); upd();
-      if (k === 'terima') { A.confetti(); A.toast('Pemenang diterima. Putaran dicatat.', 'ok'); } else A.toast('Pemenang menolak. Silakan kocok ulang.', 'ok');
+      if (k === 'terima') { A.audio.terima(); A.confetti(); A.toast('Pemenang diterima. Putaran dicatat.', 'ok'); } else { A.audio.tolak(); A.toast('Pemenang menolak. Silakan kocok ulang.', 'ok'); }
     }
     return {
       html() {

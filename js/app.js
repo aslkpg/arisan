@@ -27,36 +27,42 @@
     root.innerHTML = '<div class="masuk"><div class="card"><h2 class="sub">Satu langkah lagi</h2><p class="muted" style="margin:10px 0 14px">Alamat backend belum diisi. Buka berkas <code>js/config.js</code> lalu ganti <code>GAS_URL</code> dengan URL Web App Google Apps Script (berakhiran <code>/exec</code>), lalu muat ulang halaman.</p><p class="muted">Panduan lengkap ada di <code>PANDUAN-INSTALASI.md</code>.</p></div></div>';
   }
 
-  // ---------- masuk pengelola ----------
+  // ---------- masuk pengelola: username + kata sandi (utama), Google (opsional) ----------
   function masuk() {
     document.body.dataset.mode = 'masuk';
     root.innerHTML = '<div class="masuk"><div class="card"><div class="brand"><span class="logo"><img src="./icon.svg" alt=""></span>Arisan Online</div>' +
-      '<h1 class="title" style="font-size:24px">Masuk Pengelola</h1><p class="muted" style="margin:6px 0 20px">Hanya akun pengelola yang terdaftar yang dapat mengelola arisan.</p>' +
-      '<div id="gBtn" style="min-height:44px;display:flex;justify-content:center"><div class="muted" id="gMsg"><span class="spinner"></span> Menyiapkan login Google…</div></div>' +
-      '<div class="sep">atau</div><details id="dar"><summary class="lnk">Masuk dengan akses darurat</summary><div style="margin-top:14px">' +
-      '<label class="lbl" for="dUser">Nama pengguna</label><input class="inp" id="dUser" autocomplete="username" value="darurat" style="margin-bottom:12px"><label class="lbl" for="dPass">Kata sandi</label><input class="inp" id="dPass" type="password" autocomplete="current-password" style="margin-bottom:14px">' +
-      '<button class="btn pri block" data-act="login-darurat">Masuk</button></div></details>' +
+      '<h1 class="title" style="font-size:24px">Masuk Pengelola</h1><p class="muted" style="margin:6px 0 20px">Masukkan nama pengguna dan kata sandi yang dibuat saat setup.</p>' +
+      '<div class="field" style="margin-bottom:14px"><label for="lUser">Nama pengguna</label><input class="inp" id="lUser" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus></div>' +
+      '<div class="field" style="margin-bottom:18px"><label for="lPass">Kata sandi</label><div style="position:relative"><input class="inp" id="lPass" type="password" autocomplete="current-password" style="padding-right:48px">' +
+      '<button type="button" class="iconbtn" data-act="lihat-sandi" aria-label="Tampilkan kata sandi" style="position:absolute;right:2px;top:2px;width:44px;height:44px">' + ic('eye', 20) + '</button></div></div>' +
+      '<button class="btn pri block" data-act="login" id="btnLogin">Masuk</button>' +
+      '<div id="gWrap" hidden><div class="sep">atau</div><div id="gBtn" style="display:flex;justify-content:center;min-height:44px"></div></div>' +
       '<p class="muted" style="margin-top:22px;font-size:13px">Anggota arisan? Buka tautan pribadi yang dikirim pengelola — tidak perlu login.</p></div></div>';
-    A.get('config').then((c) => {
-      const msg = $('#gMsg'); if (!msg) return;
-      if (!c.clientId) { msg.textContent = 'Login Google belum diaktifkan oleh pengelola. Gunakan akses darurat.'; $('#dar').open = true; return; }
+    // Google hanya muncul bila pengelola mengisi GOOGLE_CLIENT_ID di backend
+    A.get('config', {}, 0).then((c) => {
+      if (!c.google || !c.clientId || !$('#gWrap')) return;
       const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
       s.onload = () => {
-        google.accounts.id.initialize({ client_id: c.clientId, callback: async (r) => { const res = await A.postAman('loginGoogle', { idToken: r.credential }); sukses(res); } });
-        $('#gBtn').innerHTML = ''; google.accounts.id.renderButton($('#gBtn'), { theme: 'outline', size: 'large', width: 320, text: 'signin_with', locale: 'id' });
+        if (!$('#gBtn')) return;
+        google.accounts.id.initialize({ client_id: c.clientId, callback: async (r) => sukses(await A.postAman('loginGoogle', { idToken: r.credential })) });
+        google.accounts.id.renderButton($('#gBtn'), { theme: 'outline', size: 'large', width: 320, text: 'signin_with', locale: 'id' }); $('#gWrap').hidden = false;
       };
-      s.onerror = () => { msg.textContent = 'Tidak bisa memuat login Google. Gunakan akses darurat.'; $('#dar').open = true; };
       document.head.appendChild(s);
-    }).catch(() => { const m = $('#gMsg'); if (m) m.textContent = 'Tidak bisa terhubung ke server.'; $('#dar').open = true; });
+    }).catch(() => {});
   }
   function sukses(r) {
     if (!r.success) return A.toast(r.message, 'err');
-    A.simpanSesi({ t: r.token, nama: r.nama, email: r.email, foto: r.foto, exp: r.exp });
+    A.simpanSesi({ t: r.token, nama: r.nama, email: r.email, foto: r.foto, exp: r.exp, pw: !!r.pw });
     A.go('admin', true); route();
   }
-  A.ACT['login-darurat'] = async (el) => {
-    el.disabled = true; const r = await A.postAman('loginDarurat', { user: $('#dUser').value, pass: $('#dPass').value }); el.disabled = false; sukses(r);
+  A.ACT.login = async (el) => {
+    const u = $('#lUser').value.trim(), p = $('#lPass').value;
+    if (!u || !p) return A.toast('Isi nama pengguna dan kata sandi.', 'err');
+    el.disabled = true; const t = el.textContent; el.innerHTML = '<span class="spinner"></span> Masuk…';
+    const r = await A.postAman('login', { user: u, pass: p });
+    el.disabled = false; el.textContent = t; sukses(r);
   };
+  A.ACT['lihat-sandi'] = () => { const i = $('#lPass'); i.type = i.type === 'password' ? 'text' : 'password'; i.focus(); };
 
   // ---------- delegasi klik ----------
   document.addEventListener('click', (e) => {
@@ -67,7 +73,7 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { const go = e.target.closest && e.target.closest('[data-go]'); if (go && e.target === go) A.go(go.dataset.go); }
-    if (e.key === 'Enter' && e.target.id === 'dPass') A.ACT['login-darurat']($('[data-act=login-darurat]'));
+    if (e.key === 'Enter' && (e.target.id === 'lPass' || e.target.id === 'lUser')) A.ACT.login($('#btnLogin'));
   });
   document.addEventListener('input', (e) => { if (e.target.dataset && e.target.dataset.filter) { const q = e.target.value.trim().toLowerCase(); A.$$(e.target.dataset.filter + ' tbody tr').forEach((tr) => { tr.hidden = !!q && !tr.textContent.toLowerCase().includes(q); }); } });
 

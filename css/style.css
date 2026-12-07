@@ -246,7 +246,7 @@ html[data-tema=gelap] .tl li.now{background:rgba(255,138,61,.12);border-color:rg
 .skel{border-radius:12px;background:linear-gradient(90deg,var(--field) 25%,var(--hover) 50%,var(--field) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 .offline{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:9999px;background:var(--c-yel-bg);color:var(--c-yel);font-size:12px;font-weight:600}
-.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:95}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}
 .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;opacity:.95;animation:fall linear forwards}
 @keyframes fall{to{transform:translate3d(var(--dx),105vh,0) rotate(var(--rot));opacity:.9}}
 .spinner{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:rot .8s linear infinite;display:inline-block}
@@ -274,3 +274,35 @@ html[data-tema=gelap] .lnk{color:#AFC8F5}
 }
 @media(max-width:560px){.g2{grid-template-columns:1fr}.stat .val b{font-size:36px}.searchbox{min-width:0;width:100%}.pagehead .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---------- tombol akun & suara ---------- */
+.top .who{background:none;border:0;color:inherit;cursor:pointer;padding:4px 6px;border-radius:12px}
+.top .who:hover{background:var(--hover)}
+.iconbtn.perlu{position:relative}
+.iconbtn.perlu::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg)}
+
+/* ---------- layar kemenangan ---------- */
+.win-overlay{position:fixed;inset:0;z-index:98;display:grid;place-items:center;padding:20px;overflow:hidden;
+  background:radial-gradient(circle at 50% 40%,#2b1466 0,#0f1b4d 45%,#050b24 100%);animation:wfade .35s ease-out}
+.win-overlay.keluar{animation:wout .28s ease-in forwards}
+@keyframes wfade{from{opacity:0}}@keyframes wout{to{opacity:0;transform:scale(1.04)}}
+.win-rays{position:absolute;left:50%;top:42%;width:230vmax;height:230vmax;margin:-115vmax 0 0 -115vmax;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,210,31,.22) 0 8deg,transparent 8deg 22deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%);animation:wspin 28s linear infinite}
+@keyframes wspin{to{transform:rotate(360deg)}}
+.win-stars i{position:absolute;width:10px;height:10px;background:#FFE37A;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:wtwk 1.6s ease-in-out infinite;opacity:0}
+@keyframes wtwk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.6) rotate(90deg)}}
+.win-box{position:relative;text-align:center;color:#fff;max-width:640px;width:100%;animation:wpop .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes wpop{from{opacity:0;transform:scale(.4) translateY(40px)}}
+.win-trophy{display:inline-block;animation:wbob 1.6s ease-in-out infinite}
+.win-trophy svg{stroke:#FFD21F;stroke-width:1.4;filter:drop-shadow(0 0 18px rgba(255,210,31,.85)) drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+@keyframes wbob{50%{transform:translateY(-12px) scale(1.04)}}
+.win-sel{font-weight:800;letter-spacing:.14em;font-size:clamp(16px,3.4vw,24px);color:#FFD21F;margin:8px 0 6px;text-shadow:0 0 18px rgba(255,210,31,.6)}
+.win-nama{font-weight:800;font-size:clamp(40px,10.5vw,92px);line-height:1.04;letter-spacing:-.025em;word-break:break-word;
+  background:linear-gradient(180deg,#fff 20%,#FFE9A0 60%,#FFB347 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 22px rgba(255,160,40,.55));animation:wglow 1.8s ease-in-out infinite alternate}
+@keyframes wglow{from{filter:drop-shadow(0 4px 14px rgba(255,160,40,.35))}to{filter:drop-shadow(0 4px 34px rgba(255,200,60,.9))}}
+.win-sub{margin-top:14px;font-size:clamp(14px,2.6vw,19px);opacity:.9;font-weight:500}
+.win-dana{display:inline-block;margin-top:18px;padding:10px 24px;border-radius:9999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);font-weight:700;font-size:clamp(16px,3vw,22px);font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}
+.win-btn{margin-top:28px;min-width:200px}
+.confetti i{border-radius:2px}

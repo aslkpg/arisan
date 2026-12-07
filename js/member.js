@@ -4,7 +4,7 @@
   let kode = '', cur = null;
   const chip = (c, t) => '<span class="chip ' + c + '">' + esc(t) + '</span>';
   const namaDi = (a, id) => (a.peserta.find((z) => z.id === id) || { nama: '?' }).nama;
-  const head = (judul, sub, kembali) => '<div class="mhead"><div>' + (kembali ? '<a class="row muted" href="' + kembali + '" style="gap:6px;margin-bottom:6px">' + ic('back', 16) + ' Kembali</a>' : '') + '<h1>' + esc(judul) + '</h1><p>' + sub + '</p></div><button class="iconbtn" data-act="tema" data-tema-ic aria-label="Ganti tema"></button></div>';
+  const head = (judul, sub, kembali) => '<div class="mhead"><div>' + (kembali ? '<a class="row muted" href="' + kembali + '" style="gap:6px;margin-bottom:6px">' + ic('back', 16) + ' Kembali</a>' : '') + '<h1>' + esc(judul) + '</h1><p>' + sub + '</p></div><div class="row" style="gap:8px;flex-wrap:nowrap"><button class="iconbtn" data-act="suara" data-suara-ic aria-label="Suara"></button><button class="iconbtn" data-act="tema" data-tema-ic aria-label="Ganti tema"></button></div></div>';
 
   function shell(html) {
     const root = $('#app'); document.body.dataset.mode = 'member';
@@ -85,6 +85,7 @@
       const menang = a.peserta.filter((z) => z.status === 'sudah menang').length;
       const pil = '<div class="row muted" style="gap:8px;margin-top:18px">' + ic('users', 18) + ' ' + x.n + ' Peserta Aktif' + (a.jenis === 'biasa' ? ' • ' + menang + ' Sudah Menang' : '') + ' • Putaran ' + x.putaran + '/' + a.jp + '</div>';
       $('#mHead').innerHTML = ic('confetti', 18) + ' Putaran ke-' + x.putaran + ' • ' + esc(a.nama);
+      const suara = A.audio.aktif && !A.audio.siap() ? '<button class="btn sec block" style="margin-top:16px" data-act="buka-suara">' + ic('vol', 18) + ' Ketuk untuk mengaktifkan suara</button>' : '';
       if (!live) h = '<div class="eyebrow">Menunggu Undian</div><div style="font-size:20px;font-weight:700;margin:8px 0;color:var(--head)">Admin belum memulai undian</div><div class="row muted" style="gap:8px"><span class="spinner"></span> Layar ini otomatis berubah saat undian dimulai.</div>';
       else if (anim) h = '<div class="eyebrow">Pemenang Terpilih</div><div style="font-size:26px;font-weight:700;margin:8px 0">Mengocok…</div><div class="row muted" style="gap:8px"><span class="spinner"></span> Roda sedang berputar</div>';
       else if (live.jenis === 'urutan') {
@@ -94,7 +95,7 @@
         h = '<div class="spread"><span class="eyebrow">Pemenang Terpilih</span>' + ic('trophy', 26) + '</div><div style="font-size:30px;font-weight:800;margin:6px 0;color:var(--head)">' + esc(nama) + '</div><div class="muted">Total dana putaran: <b class="tnum">' + A.rp(a.nominal * a.jp) + '</b></div>' +
           '<div style="margin-top:18px">' + (st === 'menunggu' ? '<div class="row muted" style="gap:10px"><span class="spinner"></span> Menunggu konfirmasi admin…</div>' : st === 'diterima' ? chip('diterima', 'Diterima — selamat! 🎉') : chip('ditolak', 'Menolak — admin akan mengocok ulang')) + '</div>';
       }
-      $('#mPanel').innerHTML = h + pil;
+      $('#mPanel').innerHTML = h + pil + suara; A.audio.ikon();
     }
     function terima(r) {
       if (!hidup || !r.success) return;
@@ -103,15 +104,24 @@
       if (!l) { if (!w.sibuk) idleCands(); live = null; panel(); return; }
       if (l.spinId !== played) {
         played = l.spinId; live = l; tetap = 0; anim = A.nowServer() < l.mulai + l.durasi; panel();
-        w.play(l, (snap) => { anim = false; panel(); if (!snap && l.status !== 'ditolak') A.confetti(); });
+        w.play(l, (snap) => {
+          anim = false; panel(); if (snap || !hidup) return;
+          const a = aa(), saya = l.pemenang === M.me.id;
+          if (l.status === 'ditolak') { A.audio.tolak(); return; }
+          A.audio.menang();
+          if (l.jenis === 'urutan') A.layarMenang({ judul: 'URUTAN SUDAH DIUNDI!', nama: namaDi(a, l.urutan[0]), sub: 'Giliran pertama • ' + a.nama + (l.urutan.indexOf(M.me.id) > -1 ? ' • Anda urutan ke-' + (l.urutan.indexOf(M.me.id) + 1) : ''), tutup: 6500 });
+          else A.layarMenang({ judul: saya ? 'SELAMAT, ANDA TERPILIH! 🎉' : 'SELAMAT!', nama: namaDi(a, l.pemenang), sub: 'Putaran ke-' + l.putaran + ' • ' + a.nama, dana: 'Total dana ' + A.rp(a.nominal * a.jp), tutup: 6500 });
+        });
       } else if (live && (l.rev !== live.rev || l.status !== live.status)) {
-        const baru = l.status; live = l; panel(); if (baru === 'diterima') A.confetti();
+        const baru = l.status; live = l; panel();
+        if (baru === 'diterima') { A.audio.terima(); A.confetti(); } else if (baru === 'ditolak') A.audio.tolak();
       }
     }
     idleCands(); panel();
     const ambil = () => A.get('live', { id: a0.id, k: kode }).then(terima);
     ambil().catch(() => {});
     A.mulaiPoll(() => ambil(), 2500, 8000);
-    cur.stop = () => { hidup = false; w.stop(); };
+    const lepas = A.on('suara', () => panel()); const stop0 = cur.stop;
+    cur.stop = () => { hidup = false; w.stop(); lepas(); };
   }
 })();

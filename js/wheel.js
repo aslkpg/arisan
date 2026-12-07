@@ -46,7 +46,11 @@
         g.appendChild(t); svg.appendChild(g);
       });
     }
-    function pasang() { svg.style.transform = 'rotate(' + w.angle + 'deg)'; }
+    function pasang() {
+      svg.style.transform = 'rotate(' + w.angle + 'deg)';
+      const n = w.cands.length;
+      if (n > 1) { const i = Math.floor(norm(-w.angle) / (360 / n)); if (w.bunyi && w._i !== undefined && i !== w._i && A.audio) A.audio.tick(); w._i = i; }
+    }
 
     w.set = (cands) => {
       const k = JSON.stringify(cands.map((c) => c.id + c.nama));
@@ -54,21 +58,22 @@
     };
     w.snap = (live) => { w.stop(); w.set(live.kandidat); w.angle = A.targetSudut(live).theta; pasang(); };
     w.idle = (on) => {
-      idle = on; cancelAnimationFrame(raf); if (!on) return; tIdle = performance.now();
+      idle = on; w.bunyi = on; cancelAnimationFrame(raf); if (!on) return; tIdle = performance.now();
       const f = (t) => { if (!idle) return; w.angle += (t - tIdle) * 0.9; tIdle = t; pasang(); raf = requestAnimationFrame(f); };
       raf = requestAnimationFrame(f);
     };
-    w.stop = () => { idle = false; cancelAnimationFrame(raf); w.sibuk = false; };
+    w.stop = () => { idle = false; w.bunyi = false; cancelAnimationFrame(raf); w.sibuk = false; };
     // putar sesuai jam server; bila sudah lewat, langsung ke posisi akhir
-    w.play = (live, done) => {
+    w.play = (live, done, tanpaMulai) => {
       w.stop(); w.set(live.kandidat);
       const tg = A.targetSudut(live), a0 = norm(w.angle), aF = a0 + tg.putaran * 360 + norm(tg.theta - a0);
       if (A.nowServer() >= live.mulai + live.durasi) { w.angle = tg.theta; pasang(); done && done(true); return; }
-      w.sibuk = true;
+      w.sibuk = true; w.bunyi = true;
+      if (!tanpaMulai && A.audio && A.nowServer() - live.mulai < 1200) A.audio.mulai();
       const f = () => {
         const p = Math.min(1, Math.max(0, (A.nowServer() - live.mulai) / live.durasi));
         w.angle = a0 + (aF - a0) * ease(p); pasang();
-        if (p < 1) raf = requestAnimationFrame(f); else { w.angle = tg.theta; pasang(); w.sibuk = false; done && done(false); }
+        if (p < 1) raf = requestAnimationFrame(f); else { w.angle = tg.theta; pasang(); w.sibuk = false; w.bunyi = false; done && done(false); }
       };
       raf = requestAnimationFrame(f);
     };
