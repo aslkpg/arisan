@@ -143,8 +143,8 @@
       const S = A.S;
       return '<div class="card"><div class="spread" style="margin-bottom:22px"><div><div class="eyebrow">Direktori Kelompok</div><h1 class="title">Daftar Arisan</h1></div>' +
         '<label class="searchbox">' + ic('search', 20) + '<input type="search" id="cariA" data-filter="#tbArisan" placeholder="Cari nama arisan..." aria-label="Cari nama arisan"></label></div>' +
-        (S.arisan.length ? '<div class="tblwrap"><table class="tbl" id="tbArisan"><thead><tr><th>Nama Arisan</th><th>Jenis</th><th class="r">Nominal Iuran</th><th class="c">Anggota</th><th class="r">Status</th></tr></thead><tbody>' +
-          S.arisan.map((a) => '<tr class="klik" data-go="admin/arisan/' + a.id + '" tabindex="0"><td><b>' + esc(a.nama) + '</b></td><td>' + chip(a.jenis === 'urutan_tetap' ? 'urutan_tetap' : 'biasa', jenisLabel(a.jenis)) + '</td><td class="r tnum">' + A.rp(a.nominal) + '</td><td class="c tnum">' + a.x.n + ' / ' + a.jumlah_anggota + '</td><td class="r">' + chip(a.status === 'selesai' ? 'selesai' : 'aktif', a.status === 'selesai' ? 'Selesai' : 'Aktif') + '</td></tr>').join('') +
+        (S.arisan.length ? '<div class="tblwrap"><table class="tbl" id="tbArisan"><thead><tr><th>Nama Arisan</th><th>Jenis</th><th class="r">Nominal Iuran</th><th class="c">Anggota</th><th class="r">Status</th><th class="r"><span class="sr">Aksi</span></th></tr></thead><tbody>' +
+          S.arisan.map((a) => '<tr class="klik" data-go="admin/arisan/' + a.id + '" tabindex="0"><td><b>' + esc(a.nama) + '</b></td><td>' + chip(a.jenis === 'urutan_tetap' ? 'urutan_tetap' : 'biasa', jenisLabel(a.jenis)) + '</td><td class="r tnum">' + A.rp(a.nominal) + '</td><td class="c tnum">' + a.x.n + ' / ' + a.jumlah_anggota + '</td><td class="r">' + chip(a.status === 'selesai' ? 'selesai' : 'aktif', a.status === 'selesai' ? 'Selesai' : 'Aktif') + '</td><td class="r"><button class="btn sm sec danger" data-act="hapus-arisan" data-id="' + a.id + '" aria-label="Hapus arisan ' + esc(a.nama) + '" title="Hapus arisan">' + ic('trash', 16) + '</button></td></tr>').join('') +
           '</tbody></table></div>' : kosong('Belum ada arisan', 'Isi formulir di bawah untuk membuat arisan pertama.')) + '</div>' +
         '<div class="card" id="fBuat"><div class="eyebrow">Formulir Pendaftaran</div><h2 class="title" style="font-size:26px;margin-bottom:26px">Buat Arisan Baru</h2><div class="formgrid"><div>' +
         '<div class="field" style="margin-bottom:20px"><label for="fNama">Nama Arisan</label><input class="inp" id="fNama" maxlength="60" placeholder="Contoh: Arisan RT 05" autocomplete="off"><div class="err" id="eNama" hidden></div></div>' +
@@ -195,7 +195,7 @@
       return '<a class="back" href="#/admin/arisan">' + ic('back', 20) + ' Kembali ke Daftar Arisan</a>' +
         '<div class="card"><div class="spread" style="align-items:flex-start"><div><div class="row"><h1 class="title">' + esc(a.nama) + '</h1>' + chip(a.jenis === 'urutan_tetap' ? 'urutan_tetap' : 'biasa', jenisLabel(a.jenis)) + (a.status === 'selesai' ? chip('selesai', 'Selesai') : '') + '</div>' +
         '<div class="meta"><span>' + ic('cash', 20) + '<b class="tnum">' + A.rp(a.nominal) + '</b> <span class="muted">/ putaran</span></span><i class="dotsep"></i><span>' + ic('users', 20) + a.x.n + ' Anggota Aktif</span><i class="dotsep"></i><span>' + ic('cal', 20) + 'Setiap Tanggal ' + A.hariKe(a.tanggal_mulai) + '</span></div></div>' +
-        '<div class="row"><select class="inp sm" id="selA" data-in="pindah" aria-label="Pindah arisan">' + opsi + '</select><button class="btn sec" data-act="ekspor" data-id="' + id + '">' + ic('down', 18) + ' Ekspor</button><button class="btn pri" data-act="ingatkan" data-id="' + id + '">' + ic('mega', 18) + ' Ingatkan Belum Lunas</button></div></div></div>' +
+        '<div class="row"><select class="inp sm" id="selA" data-in="pindah" aria-label="Pindah arisan">' + opsi + '</select><button class="btn sec" data-act="ekspor" data-id="' + id + '">' + ic('down', 18) + ' Ekspor</button><button class="btn pri" data-act="ingatkan" data-id="' + id + '">' + ic('mega', 18) + ' Ingatkan Belum Lunas</button><button class="btn sec danger" data-act="hapus-arisan" data-id="' + id + '">' + ic('trash', 18) + ' Hapus Arisan</button></div></div></div>' +
         '<nav class="tabs" aria-label="Bagian arisan">' + tabs.map((t) => '<a href="#/admin/arisan/' + id + '/' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</a>').join('') + '</nav>' +
         (tab === 'pembayaran' ? tabBayar(a) : tab === 'undian' ? tabUndian(a) : tabAnggota(a));
     } };
@@ -213,14 +213,14 @@
           '<button class="btn sm sec" data-act="salin-tautan" data-g="' + g.id + '" title="Salin tautan pribadi">' + ic('link', 16) + ' Salin</button>' +
           (g.wa ? '<button class="btn sm sec wa" data-act="wa-tautan" data-id="' + a.id + '" data-g="' + g.id + '" title="Kirim tautan lewat WhatsApp">' + ic('wa', 16) + ' WA</button>' : '') +
           (k.status === 'menolak' ? '<button class="btn sm sec" data-act="aktifkan" data-id="' + a.id + '" data-g="' + g.id + '">Aktifkan lagi</button>' : '') +
-          (!mulai ? '<button class="btn sm sec" data-act="keluarkan" data-id="' + a.id + '" data-g="' + g.id + '" aria-label="Keluarkan ' + esc(g.nama) + '">' + ic('x', 16) + '</button>' : '') + '</div></td></tr>';
+          '<button class="btn sm sec danger" data-act="keluarkan" data-id="' + a.id + '" data-g="' + g.id + '" aria-label="Hapus ' + esc(g.nama) + ' dari arisan" title="Hapus dari arisan">' + ic('trash', 16) + '</button>' + '</div></td></tr>';
       }).join('') + '</tbody></table></div>' : kosong('Belum ada peserta', 'Tambahkan peserta di bawah.')) + '</div>' +
       '<div class="card"><h2 class="sub" style="margin-bottom:6px">Tambah Peserta</h2>' +
-      (mulai ? '<p class="muted">Peserta tidak dapat ditambah setelah undian dimulai.</p>' : penuh ? '<p class="muted">Kuota ' + a.jumlah_anggota + ' peserta sudah penuh.</p>' :
-        '<p class="muted" style="margin-bottom:16px">Satu peserta per baris. Format: <b>Nama, 0812xxxx</b> (nomor WA opsional, dipakai untuk mengirim tautan pribadi). Sisa kuota: ' + (a.jumlah_anggota - l.length) + '.</p>' +
+      '<p class="muted" style="margin-bottom:16px">Satu peserta per baris. Format: <b>Nama, 0812xxxx</b> (nomor WA opsional, dipakai untuk mengirim tautan pribadi).' +
+        (mulai ? ' <b>Arisan sudah berjalan:</b> peserta baru langsung ikut undian berikutnya dan jumlah putaran bertambah' + (a.jenis === 'urutan_tetap' ? ' (urutan tetap: mendapat giliran paling akhir).' : '.') : '') + '</p>' +
         '<textarea class="inp" id="tNama" placeholder="Ibu Siti, 081234567890&#10;Pak Budi, 081234567891"></textarea>' +
         '<div class="row" style="margin-top:16px;justify-content:space-between"><div class="row">' + (lain.length ? '<select class="inp sm" id="sPilih" aria-label="Pilih dari anggota yang sudah ada"><option value="">Pilih dari anggota lain…</option>' + lain.map((g) => '<option value="' + g.id + '">' + esc(g.nama) + '</option>').join('') + '</select><button class="btn sm sec" data-act="tambah-ada" data-id="' + a.id + '">Tambahkan</button>' : '') + '</div>' +
-        '<button class="btn acc" data-act="tambah-anggota" data-id="' + a.id + '">' + ic('plus', 18) + ' Tambah Peserta</button></div>') + '</div>';
+        '<button class="btn acc" data-act="tambah-anggota" data-id="' + a.id + '">' + ic('plus', 18) + ' Tambah Peserta</button></div></div>';
   }
 
   function tabBayar(a) {
@@ -278,8 +278,16 @@
       if (!r.success) return A.toast(r.message, 'err'); A.terapkan(r); A.toast(g.nama + ' ditambahkan.', 'ok');
     },
     keluarkan: async (el) => {
-      const g = ang(el.dataset.g); if (!await A.konfirmasi('Keluarkan peserta?', g.nama + ' akan dikeluarkan dari arisan ini.', 'Keluarkan')) return;
+      const g = ang(el.dataset.g), a = arisanAda(el.dataset.id), jalan = (A.I.hasilA[a.id] || []).length > 0;
+      if (!await A.konfirmasi('Hapus peserta dari arisan?', g.nama + ' akan dihapus dari arisan ini.' + (jalan ? ' Arisan sudah berjalan: riwayat bayar & undiannya tetap tersimpan, dan jumlah putaran menyesuaikan.' : ''), 'Ya, hapus', 'dng')) return;
       const r = await A.postAman('hapusPeserta', { arisanId: el.dataset.id, anggotaId: el.dataset.g }); if (!r.success) return A.toast(r.message, 'err'); A.terapkan(r);
+    },
+    'hapus-arisan': async (el) => {
+      const a = arisanAda(el.dataset.id); if (!a) return;
+      if (!await A.konfirmasi('Hapus arisan "' + a.nama + '"?', 'Semua peserta, pembayaran, dan riwayat undian arisan ini dihapus permanen dan tidak bisa dikembalikan.', 'Ya, hapus permanen', 'dng')) return;
+      const r = await A.postAman('hapusArisan', { id: a.id }); if (!r.success) return A.toast(r.message, 'err');
+      if (localStorage.getItem('arisan-last') === a.id) localStorage.removeItem('arisan-last');
+      A.terapkan(r); A.toast('Arisan "' + a.nama + '" dihapus.', 'ok'); if (/#\/admin\/(arisan\/|undian)/.test(location.hash)) A.go('admin/arisan');
     },
     aktifkan: async (el) => { const r = await A.postAman('aktifkanLagi', { arisanId: el.dataset.id, anggotaId: el.dataset.g }); if (!r.success) return A.toast(r.message, 'err'); A.terapkan(r); A.toast('Peserta diaktifkan kembali.', 'ok'); },
     'salin-tautan': (el) => A.salin(A.tautanAnggota(ang(el.dataset.g).kode)),

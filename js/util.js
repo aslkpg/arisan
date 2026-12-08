@@ -60,6 +60,7 @@
     wa: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     badge: '<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76z"/><path d="m9 12 2 2 4-4"/>',
+    trash: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
     vol: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', mute: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>',
     confetti: '<path d="m4 20 4-12 8 8z"/><path d="M14 4v.01M19 9v.01M18 3l1 1M9 4l1 1"/>'
   };
@@ -83,7 +84,7 @@
     const f = A.$('.btn:last-child', sc); if (f) f.focus();
     A.modalEl = sc;
   });
-  A.konfirmasi = (judul, teks, label) => A.modal({ judul, html: '<p class="muted">' + A.esc(teks) + '</p>', aksi: [{ teks: 'Batal', v: false, cls: 'sec' }, { teks: label || 'Ya, lanjut', v: true, cls: 'pri' }] });
+  A.konfirmasi = (judul, teks, label, cls) => A.modal({ judul, html: '<p class="muted">' + A.esc(teks) + '</p>', aksi: [{ teks: 'Batal', v: false, cls: 'sec' }, { teks: label || 'Ya, lanjut', v: true, cls: cls || 'pri' }] });
 
   A.salin = async (teks) => {
     try { await navigator.clipboard.writeText(teks); A.toast('Tersalin ke clipboard', 'ok'); return true; }

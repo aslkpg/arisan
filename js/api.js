@@ -70,6 +70,7 @@
   A.reindex();
 
   A.terapkan = (res) => {
+    if (res.snap) { A.S = Object.assign({ ver: res.ver }, res.snap); A.reindex(); simpan(); A.emit('data'); return; }   // baris dihapus: ganti seluruh data
     const S = A.S;
     TBL.forEach((t) => {
       const kf = KEYF[t], up = (res.d && res.d[t]) || [];

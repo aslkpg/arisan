@@ -7,7 +7,7 @@
 
   function buka() {
     if (!AC) return null;
-    if (!ctx) { try { ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination); } catch (e) { return null; } }
+    if (!ctx) { try { ctx = new AC(); master = ctx.createGain(); master.gain.value = 1.0; const kp = ctx.createDynamicsCompressor(); kp.threshold.value = -10; kp.ratio.value = 4; master.connect(kp); kp.connect(ctx.destination); } catch (e) { return null; } }
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
@@ -37,9 +37,9 @@
     toggle() { on = !on; try { localStorage.setItem('arisan-suara', on ? '1' : '0'); } catch (e) {} if (on) { buka(); A.audio.tick(); } A.audio.ikon(); A.toast(on ? 'Suara dinyalakan' : 'Suara dimatikan'); },
     ikon() { A.$$('[data-suara-ic]').forEach((e) => { e.innerHTML = A.ic(on ? 'vol' : 'mute', 22); e.setAttribute('aria-pressed', String(on)); e.title = on ? 'Matikan suara' : 'Nyalakan suara'; e.classList.toggle('perlu', on && !A.audio.siap()); }); },
     // tik saat jarum melewati sekat roda
-    tick() { if (!hidup()) return; const n = ctx.currentTime; if (n - tTik < 0.022) return; tTik = n; nada(1250 + Math.random() * 120, 0, 0.045, 'triangle', 0.16, 700); },
+    tick() { if (!hidup()) return; const n = ctx.currentTime; if (n - tTik < 0.022) return; tTik = n; nada(1250 + Math.random() * 120, 0, 0.05, 'triangle', 0.34, 700); },
     // whoosh saat roda mulai berputar
-    mulai() { if (!hidup()) return; derau(0, 0.9, 250, 2600, 0.35, 0.9); nada(180, 0, 0.5, 'sine', 0.12, 520); },
+    mulai() { if (!hidup()) return; derau(0, 0.9, 250, 2600, 0.6, 0.9); nada(180, 0, 0.5, 'sine', 0.22, 520); },
     // fanfare pemenang + kilau + tepuk tangan
     menang() {
       if (!hidup()) return;

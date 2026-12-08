@@ -1,6 +1,6 @@
 /* Service worker: cangkang aplikasi tersimpan (buka instan, tetap terbuka saat offline).
    Permintaan ke Google Apps Script TIDAK pernah di-cache. */
-const CACHE = 'arisan-v2';
+const CACHE = 'arisan-v3';
 const ASET = ['./', './index.html', './css/style.css', './js/config.js', './js/util.js', './js/api.js', './js/audio.js', './js/menang.js', './js/wheel.js', './js/admin.js', './js/member.js', './js/app.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASET)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

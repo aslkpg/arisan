@@ -306,3 +306,9 @@ html[data-tema=gelap] .lnk{color:#AFC8F5}
 .win-dana{display:inline-block;margin-top:18px;padding:10px 24px;border-radius:9999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);font-weight:700;font-size:clamp(16px,3vw,22px);font-variant-numeric:tabular-nums;backdrop-filter:blur(4px)}
 .win-btn{margin-top:28px;min-width:200px}
 .confetti i{border-radius:2px}
+
+/* ---------- tombol hapus ---------- */
+.btn.dng{background:#DC2626;color:#fff}
+.btn.danger{color:var(--c-red)}
+.btn.danger:hover{background:var(--c-red-bg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
